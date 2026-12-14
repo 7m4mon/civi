@@ -4,6 +4,8 @@
 
 **Icom IC-7300をLAN経由でSCPI/VISAから制御するゲートウェイ**です。WindowsまたはRaspberry Pi 4へUSB接続し、英語Web画面、型付きPythonドライバー、LabVIEWから操作できます。TCPとHTTPSは単一のCI-V制御キューを共有します。
 
+[技術概要と接続図](docs/OVERVIEW.md)
+
 ## 機能
 
 | インターフェース | 内容 |

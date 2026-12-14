@@ -4,6 +4,8 @@
 
 CIVI connects an **Icom IC-7300 to SCPI/VISA clients over LAN**. Attach the radio by USB to Windows or a Raspberry Pi 4, then use the English web interface, typed Python driver or LabVIEW. TCP and HTTPS share one serialized CI-V control queue.
 
+[Technical overview and connection diagram](docs/OVERVIEW_EN.md)
+
 ## Features
 
 | Interface | Capabilities |

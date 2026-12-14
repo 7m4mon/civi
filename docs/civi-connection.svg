@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="224" viewBox="0 0 1000 224"
+     role="img" aria-labelledby="title desc">
+  <title id="title">CIVI connection diagram</title>
+  <desc id="desc">A Web browser uses HTTPS and SCPI clients use TCP port 5025 to connect to CIVI on Windows or Raspberry Pi 4. CIVI connects to the Icom IC-7300 by USB CI-V.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse">
+      <path d="M0 0L7 3.5L0 7Z" fill="#316480"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="222" rx="14" fill="#f5f8fb" stroke="#d1dce6"/>
+  <g fill="#fff" stroke="#9eb5c7" stroke-width="1.6">
+    <rect x="24" y="25" width="225" height="66" rx="8"/>
+    <rect x="24" y="130" width="225" height="66" rx="8"/>
+    <rect x="411" y="25" width="230" height="171" rx="8" fill="#e5eff7" stroke="#86a9c1"/>
+    <rect x="802" y="68" width="173" height="85" rx="8"/>
+  </g>
+  <g fill="none" stroke="#316480" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)">
+    <path d="M255 58H405"/>
+    <path d="M255 163H405"/>
+    <path d="M647 111H796"/>
+  </g>
+  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#142a3c">
+    <g font-size="19" font-weight="700">
+      <text x="136" y="65">Web browser</text>
+      <text x="136" y="155">SCPI clients</text>
+      <text x="888" y="106">Icom IC-7300</text>
+    </g>
+    <text x="526" y="96" font-size="25" font-weight="700">CIVI gateway</text>
+    <g font-size="15">
+      <text x="136" y="178">Python / LabVIEW / VISA</text>
+      <text x="526" y="126">Windows or Raspberry Pi 4</text>
+      <text x="526" y="155">Shared CI-V queue</text>
+      <text x="888" y="128">Transceiver</text>
+    </g>
+    <g font-size="16" font-weight="700">
+      <text x="330" y="48">HTTPS</text>
+      <text x="330" y="153">TCP 5025</text>
+      <text x="722" y="101">USB CI-V</text>
+    </g>
+  </g>
+</svg>

@@ -122,6 +122,31 @@ calibration is implied by the raw API names. Real hardware can round a setting;
 always read back if exact code agreement matters. Accepted scope reference and
 attenuator dB values are actual display/attenuator settings, not measured power.
 
+### IC-7300M receiver and scope limits
+
+These observations apply to the IC-7300M with MAIN 1.42 and filter slot 2.
+`radio.filter_width_code` takes an integer protocol code. The encoder accepts
+0–49. The radio accepts codes according to the current mode.
+
+| Mode | Observed filter-width codes |
+|---|---|
+| USB, LSB, CW, CW-R | 0–40. The radio rejected 41. |
+| RTTY, RTTY-R | 0–31. The radio rejected 32. |
+| AM | 0–49. The driver rejected 50 before I/O. |
+| FM | Width query returned a radio NAK. |
+
+`radio.filter_shape` takes `"SHARP"` or `"SOFT"`. The R-04 test read and
+wrote both in USB. An RTTY query on the same radio returned a NAK. With status
+checks enabled, the driver surfaces the rejection as `DeviceError` with
+SCPI code `-200`.
+
+`scope.write_fixed_edges(band, edge, edges)` takes band 1–13, edge slot 1–4
+and an ordered pair of whole-kHz frequencies represented in Hz. The radio
+checks the selected band and span. In band 1, slot 4, 30 kHz–1.030 MHz and
+1.550–1.600 MHz were accepted. 30 kHz–1.031 MHz and 1.551–1.601 MHz were rejected. Codec-valid pairs outside
+the selected band can return `-200`. Read the existing edges with `read_fixed_edges`. The 52 slot round trips and additional boundary checks
+are recorded in the R-04 evidence.
+
 ## VFO collection
 
 - `vfos[name: str] -> Vfo`: name is SELECTED or OTHER, case insensitive. These
@@ -264,6 +289,31 @@ raises ProtocolError. Permission groups remain enforced by the gateway's existin
 configuration; this client provides no method to turn on actual gateway gates.
 Menu changes may persist in the radio and some link settings can change the
 connection. The client does not bypass quarantine or reconnect automatically.
+
+### USB Serial Function and recovery
+
+Menu 0076 selects the function of the IC-7300M USB serial port. `False` is
+CI-V and `True` is RTTY Decode. Writing it through the active USB CI-V link
+can interrupt that link, even when writing the current CI-V value.
+In R-04, `write_and_read(True)` changed the front-panel setting to RTTY
+Decode, then failed to read it back over USB. With checks enabled,
+`DeviceError` code `-365` means completion could not be confirmed over CI-V.
+Use the front-panel setting to determine what actually happened.
+
+1. At the radio, open **MENU → SET → Connectors → USB Serial Function**.
+2. Select **CI-V** to restore gateway control. Reconnect the radio-to-Pi USB
+   cable, keeping the separate REMOTE cable in place if present.
+3. In the CIVI Web interface open **CI-V connection settings** and follow the
+   on-screen recovery instructions, including the confirmation and
+   **Recover connection**.
+4. Open a fresh Python session for verification. With checks enabled, verify
+   `device.menus.boolean_item(76).value is False` and read a receiver value
+   such as `device.radio.frequency_hz` while in VFO mode.
+
+If RTTY Decode is the intended operating mode, use the front panel to
+confirm the change and expect CI-V on that USB port to be unavailable until it
+is restored. An application should surface the error and recovery requirement
+before attempting another setting change.
 
 ### Offline menu example and permissions
 

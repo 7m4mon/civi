@@ -1,11 +1,10 @@
-# Radio operations (client 0.10.0)
+# Radio operations
 
 `device.operations: RadioOperations` is a read-only interface reference for the
 remaining eleven extended gateway definitions. These commands can change radio
 operation, initiate transmission or power off a physical radio when the actual
-gateway is explicitly configured to allow them. All release tests use offline
-simulation or loopback TCP with MockBackend; no RF, audio or power operation on
-hardware was performed.
+gateway is explicitly configured to allow them. See EVIDENCE.md for the
+simulation and physical test records.
 
 | API | Values / existing gateway gate |
 |---|---|
@@ -43,6 +42,30 @@ PTT samples stayed OFF and the error queue was empty. No actual transmission
 was attempted to test RF suppression. See repository
 docs/IVI_TX_INHIBIT_2026-11-11.md; other 1.41 results do not become 1.42 evidence.
 
+## Power on and link recovery
+
+`power_on()` sends `RAD:POWER:ON` using the gateway’s CI-V wake sequence.
+With power permission enabled and the radio in receive, R-04 observed the
+IC-7300M power on at the front panel while the command returned `DeviceError`
+code `-365` under checked status. An immediate receiver query also returned
+`-365`. A wake attempt and an available command link are separate results.
+
+1. Confirm the radio is powered on and in receive at the front panel.
+2. Check that **USB Serial Function** is **CI-V**. If the Web recovery
+   instructions call for reinitializing the USB link, reconnect the
+   radio-to-Pi USB cable.
+3. In CIVI Web, use **CI-V connection settings → Recover connection** after
+   following the recovery instructions and confirming the radio/link state.
+   The R-04 power-cycle run restored the link by starting CIVI again with its
+   normal configuration after the radio was up.
+4. Connect a fresh Python session and verify a receiver query succeeds before
+   resuming operations. If the link stays quarantined, follow the Web recovery
+   instructions and check the selected CI-V connection settings before
+   retrying any operation.
+
+`power_off()` returned normally in R-04. After it succeeds, radio queries
+require a working powered-up link again.
+
 ## Validation and errors
 
 All inputs are validated before I/O. CW accepts ASCII letters/digits, space and
@@ -76,6 +99,25 @@ arms an automatic path and does not establish that RF is currently emitted.
 The PTT property remains read-only; 0.12.0 adds explicit
 operations.start_transmit()/stop_transmit() actions. See BASIC.md for their
 guards and shared-path stopping semantics. Raw SCPI remains available.
+
+### IC-7300 internal tuner stop on MAIN 1.42
+
+On the tested IC-7300M, setting `operations.tuner = "OFF"` stopped active
+tuning. In the recorded cases the radio then rejected the gateway's follow-up
+PTT OFF command (CI-V `1C 00 00`) with a NAK. With instrument status checks
+enabled, a follow-up NAK queued for the calling session can raise
+`DeviceError` with code `-200`; with checks disabled, inspect the error
+queue explicitly. For timeout or a stop issued by another connection, the
+gateway records this error on the original owning session when available.
+
+Handle or drain the queued error, then read `operations.tuner` and
+`radio.transmitting` on a working connection. In the recorded cases the
+readbacks were `"OFF"` and `False`. If the readbacks are unavailable or
+inconsistent, verify the stop at the instrument. The observed readbacks
+apply to the tested load, frequency and firmware.
+
+[Tuner stop observations](https://github.com/7m4mon/civi/blob/main/docs/IVI_TUNER_PHYSICAL_2026-11-20.md)
+and [timeout, disconnect and ownership observations](https://github.com/7m4mon/civi/blob/main/docs/IVI_TUNER_STOP_PHYSICAL_2026-11-21.md).
 
 ## Offline simulation
 

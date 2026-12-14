@@ -21,6 +21,9 @@ python -m pip install ./drivers/civi-ic7300/dist/civi_ic7300-0.13.1-py3-none-any
 ```
 
 Use a clean virtual environment to test installation. No C compiler is needed.
+To rebuild from the shipped source distribution, run
+`python -m build --wheel civi_ic7300-0.13.1.tar.gz` and install the resulting
+wheel in a separate environment.
 The gateway and driver are separate distributions; installing this driver does
 not launch, upgrade, or configure CIVI or Raspberry Pi network services.
 
@@ -58,11 +61,19 @@ LF-framed, at most one MiB; no binary block protocol is supplied.
 
 ## Instrument Command Coverage
 
+SCPI_COVERAGE.md lists the gateway commands covered by the driver and the
+commands available through Direct I/O. REFERENCE.md indexes public members.
+EVIDENCE.md describes the scope of physical and simulated verification.
+
 ## Known Issues
 
 See COMPLIANCE.md. `reset()` and constructor `reset=True` use the receive
 baseline documented in Reset.md, captured and verified with the physical
 IC-7300 on 2026-11-08. It is not a complete Icom Partial/All Reset and does not send `*RST`.
+
+See the tuner stop section in OPERATIONS.md for the follow-up PTT OFF error
+observed after stopping the internal tuner on MAIN 1.42 and the readbacks
+used to verify reception.
 
 ## Contacting Support
 
@@ -70,6 +81,11 @@ Author: 7M4MON. Source and issue reporting:
 [GitHub](https://github.com/7m4mon/civi/issues).
 
 ## Release review
+
+The [R-04 test record](https://github.com/7m4mon/civi/blob/main/docs/IVI_R04_ROUNDTRIP_2026-12-12.md)
+covers the Windows Python client, the Raspberry Pi gateway, and the IC-7300M
+running MAIN 1.42. It describes the settings readback and restoration tests,
+the transmit checks with a dummy load, and the conditions for USB recovery.
 
 NAMING.md records conditional vendor-abbreviation proposals and the compatibility
 plan; current import names remain provisional and unchanged.

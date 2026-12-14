@@ -72,7 +72,18 @@ Both mock systems use a canned 7.1..7.2 MHz record and zero counts, while still
 accepting bounded indexed codec tests. This is not a real region band plan or
 evidence that a device has thirty usable bands. User records persist across
 receive reset in the simulation; writes do not insert entries or change counts.
-Hardware persistence, legal operating limits and actual RF behavior are untested.
+The R-04 hardware campaign verified readback and restoration of the 30 user slots. These values do not establish the permitted frequencies or RF behavior of an installation.
+
+### IC-7300M user-band write limits
+
+The `BandEdges` codec accepts ordered endpoints in the interval
+0–74,800,000 Hz. The radio separately controls which values can be stored.
+With IC-7300M MAIN 1.42, slot 16 accepted 52,000,000 Hz at both endpoints.
+Both write APIs received a radio NAK for pairs at 0 Hz and 74,800,000 Hz,
+and the prior stored pair remained intact. This is a slot-specific
+observation. The test restored all 30 user slots and the original TX Inhibit
+setting. Use `checked()` to receive a device error rather than interpreting
+an unchanged readback as a successful write.
 
 ## DATA/filter
 
